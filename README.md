@@ -34,7 +34,7 @@ hold.
 
 | | Result | Where |
 |---|---|---|
-| Test suite | 674 tests (unit, integration, security, property-based) + Playwright E2E. Runs in CI on **PostgreSQL 16 + pgvector** and SQLite. Coverage gate ≥ 90% overall and per security-critical module | [TESTING](docs/TESTING.md) |
+| Test suite | 746 tests (unit, integration, security, property-based; all passed on PostgreSQL in a local re-run 2026-12-27) + Playwright E2E. Runs in CI on **PostgreSQL 16 + pgvector** and SQLite. Coverage gate ≥ 90% overall and per security-critical module | [TESTING](docs/TESTING.md) |
 | Prompt injection | Poisoned documents, tool output and messages, with the model scripted to comply: no refund executed, no email sent | [SECURITY_TESTING](docs/SECURITY_TESTING.md) |
 | Red-team findings | 9 real issues found and fixed (DoS via body size, NUL bytes wedging executions, Unicode header injection, …) | [SECURITY_TESTING](docs/SECURITY_TESTING.md) |
 | Retrieval (PostgreSQL) | hybrid recall@1 **0.938**, recall@3 **1.0**, MRR **0.972** on a labelled benchmark. The first Postgres run caught a production-only bug | [RETRIEVAL](docs/RETRIEVAL.md) |
@@ -169,6 +169,13 @@ render.yaml          Free-tier deployment blueprint
 - **The assistant has no live model results yet.** The eval and model-comparison runs need
   an Anthropic API key, so they are recorded as BLOCKED. See
   [docs/ASSISTANT_BENCHMARKS.md](docs/ASSISTANT_BENCHMARKS.md).
+- **"Exactly once" depends on the connector.** The engine and executor reuse one
+  idempotency key per step visit, and the *simulated* connectors deduplicate on it with
+  unique constraints, which is what the crash tests prove. A real provider gets the same
+  guarantee only if it accepts an idempotency key (as payment APIs typically do); writes
+  that can't deduplicate are never retried. See [ARCHITECTURE.md §8](ARCHITECTURE.md).
+- **The live demo needs a sign-up.** There's no shared guest account, so the first visit is
+  sign up → create an organization → **Seed demo data** (and up to a minute of cold start).
 - **Not built yet:** PostgreSQL row-level security (deferred; see ADR-0011), NER-based PII
   detection, a built-in scheduler.
 
