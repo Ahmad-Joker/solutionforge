@@ -20,6 +20,8 @@ dependencies = [
     "email-validator>=2.2",
     "structlog>=24.4",
     "anthropic>=1.11",
+    # In-process calls when seeding the public demo organization (services/demo_service.py).
+    "httpx>=0.27",
     "jsonschema>=4.23",
     "cryptography>=43",
     "pgvector>=0.3",

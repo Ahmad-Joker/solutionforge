@@ -11,6 +11,9 @@ import "server-only";
 import { cookies } from "next/headers";
 
 export const API_BASE_URL = process.env.SF_API_URL ?? "http://localhost:8000";
+// Shows "Try the demo" on the login page and enables /api/auth/demo. The API has its own
+// flag (SF_DEMO_ENABLED there too) and refuses guest sessions when it is off.
+export const DEMO_ENABLED = process.env.SF_DEMO_ENABLED === "true";
 const ACCESS = "sf_access";
 const REFRESH = "sf_refresh";
 // Secure cookies by default in production; SF_COOKIE_SECURE=false only for plain-http test

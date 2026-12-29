@@ -104,3 +104,7 @@ LOGIN_PER_ACCOUNT = Limit("login_account", 10, 300)
 LOGIN_PER_IP = Limit("login_ip", 50, 300)
 REGISTER_PER_IP = Limit("register_ip", 20, 3600)
 REFRESH_PER_IP = Limit("refresh_ip", 120, 60)
+# Public demo guest sessions: per visitor, plus a global ceiling that bounds the refresh
+# tokens (rows) anonymous visitors can create.
+DEMO_LOGIN_PER_IP = Limit("demo_login_ip", 10, 600)
+DEMO_LOGIN_GLOBAL = Limit("demo_login_global", 600, 3600)

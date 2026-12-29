@@ -8,8 +8,13 @@ permission-checked, risky ones wait for a human, every version is evaluated befo
 and every run is traceable end to end.
 
 **Live demo:** [solutionforge-web-ap6j.onrender.com](https://solutionforge-web-ap6j.onrender.com).
-Sign up, create an organization, then click **Seed demo data**. It runs on free hosting
-(Render + Neon), so the first visit after a quiet spell takes about a minute to wake up.
+Click **Try the demo** on the sign-in page: no sign-up, you land in a shared, pre-seeded
+organization as a read-only guest, with pending approvals, execution timelines, an
+evaluation run and the audit log to look at. The guest is a VIEWER, and the API refuses
+every write it attempts (a test walks every write route and expects 403). To run workflows
+and decide approvals yourself, sign up, create an organization and click **Seed demo data**.
+It runs on free hosting (Render + Neon), so the first visit after a quiet spell takes about
+a minute to wake up.
 
 ![Approvals inbox: a high-risk refund proposed by a workflow waits for a second person](docs/images/approvals.png)
 

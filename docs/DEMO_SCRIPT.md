@@ -1,4 +1,33 @@
-# Two-minute assistant demo
+# Demo scripts
+
+## One-minute tour of the public demo (no sign-up)
+
+Open the live demo and click **Try the demo**. The API signs you in, server-side, as a
+shared guest that is a **VIEWER** of a pre-seeded organization, *Acme Retail (public
+demo)*. There is no demo password anywhere: the web server asks the API for a guest session
+and keeps the tokens in httpOnly cookies.
+
+| Time | Do | Say |
+|---|---|---|
+| 0:00–0:15 | **Approvals** | "A late-order workflow wants to issue a goodwill refund and email the customer. Both wait for a human." Click **Approve**: "Refused. The guest is read-only, and the API says so." |
+| 0:15–0:30 | **Executions** → open a *waiting* one | "The timeline: order lookup, CRM lookup, PII redaction, routing, then it stops at the approval step." |
+| 0:30–0:45 | **Evaluation** | "An evaluation run of the same workflow against its dataset, with pass rate and per-case failures." |
+| 0:45–1:00 | **Audit log** | "Every action is recorded, including the seeding itself and the guest's sign-in." |
+
+**How read-only is enforced (if asked).** Two independent layers. The guest's role is
+VIEWER, which holds only read permissions. On top of that, the API refuses any non-GET
+request from the guest before the route runs. `tests/security/test_demo_guest.py` walks
+every write route in the OpenAPI schema and asserts 403 and that nothing in the database
+changed. The guest also gets two extra *read* permissions (audit log, usage) so those pages
+can be shown; a test pins that set to reads only. Guest sign-ins are rate-limited per IP
+(10 per 10 minutes) and globally (600 per hour).
+
+**Turning it on or off.** `SF_DEMO_ENABLED=true` on both Render services (set in
+`render.yaml`); it is off by default. On every API start the demo organization is created
+or repaired (the guest is reset to VIEWER), and the live executions are restarted when none
+is still waiting, so expired approvals are replaced.
+
+## Two-minute assistant demo
 
 **Setup, before the demo.**
 

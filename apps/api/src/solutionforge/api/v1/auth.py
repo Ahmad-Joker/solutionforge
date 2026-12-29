@@ -10,7 +10,9 @@ from solutionforge.api.deps import (
     client_ip,
     enforce_rate_limit,
 )
+from solutionforge.core.errors import NotFound
 from solutionforge.schemas.identity import (
+    DemoSessionResponse,
     LoginRequest,
     RefreshRequest,
     RegisterRequest,
@@ -18,12 +20,14 @@ from solutionforge.schemas.identity import (
     UserOut,
 )
 from solutionforge.security.ratelimit import (
+    DEMO_LOGIN_GLOBAL,
+    DEMO_LOGIN_PER_IP,
     LOGIN_PER_ACCOUNT,
     LOGIN_PER_IP,
     REFRESH_PER_IP,
     REGISTER_PER_IP,
 )
-from solutionforge.services import auth_service
+from solutionforge.services import auth_service, demo_service
 from solutionforge.services.auth_service import TokenPair
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -68,6 +72,23 @@ async def login(
         session, settings, email=body.email, password=body.password, request=meta
     )
     return _tokens(pair)
+
+
+@router.post("/demo", response_model=DemoSessionResponse)
+async def demo_login(
+    request: Request,
+    session: SessionDep,
+    settings: SettingsDep,
+    meta: RequestMetaDep,
+) -> DemoSessionResponse:
+    """Sign in as the shared, read-only demo guest. No credentials exist for it: the web
+    BFF calls this server-side and keeps the tokens in httpOnly cookies."""
+    if not settings.demo_enabled:
+        raise NotFound("The public demo is not enabled on this deployment")
+    await enforce_rate_limit(request, DEMO_LOGIN_PER_IP, client_ip(request))
+    await enforce_rate_limit(request, DEMO_LOGIN_GLOBAL, "all")
+    pair, org_id = await demo_service.guest_session(session, settings, request=meta)
+    return DemoSessionResponse(**_tokens(pair).model_dump(), organization_id=org_id)
 
 
 @router.post("/refresh", response_model=TokenResponse)

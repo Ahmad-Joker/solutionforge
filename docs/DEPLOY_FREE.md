@@ -104,8 +104,18 @@ Keep the output for step 3. Paste it only into Render's settings.
 5. In **solutionforge-web → Environment**, set `SF_API_URL` to the API's URL
    (`https://<api>.onrender.com`, no trailing slash) and save. Render redeploys the web
    service.
-6. Open `https://<web>.onrender.com`. Create an account, create an organization, then
-   click **Seed demo data**.
+6. Open `https://<web>.onrender.com`. Click **Try the demo** to browse the shared,
+   read-only demo organization; or create an account, create an organization, then click
+   **Seed demo data** to run things yourself.
+
+**The public demo (`SF_DEMO_ENABLED`).** The blueprint turns it on for both services. The
+API then creates or repairs the demo organization on every start and seeds it in the
+background (workflow, evaluation run, executions waiting for approval; about a minute on
+the free plan, since the embedded worker runs them). An existing deployment picks up the
+variable on the next blueprint sync; otherwise add `SF_DEMO_ENABLED=true` by hand under
+**Environment** on *both* services and redeploy. To turn it off, set it to `false` on both
+(the button disappears and `POST /api/v1/auth/demo` returns 404; the demo data stays and is
+harmless, since nobody can sign in to it).
 
 ### 4. Verify
 
@@ -139,6 +149,10 @@ It should end with `smoke test passed`.
 - **Forwarded IPs:** `FORWARDED_ALLOW_IPS=*` means a caller hitting the API URL directly can
   spoof their IP and evade **per-IP** rate limits. Per-account limits still apply. Fine for
   a demo; a real deployment keeps the API on a private network.
+- **Public demo guest:** read-only twice over (VIEWER role, plus a guard that refuses any
+  non-GET request from the guest). Guest sign-ins are limited per IP and globally (600 an
+  hour); with the per-IP limit spoofable as above, the global limit is the one that bounds
+  how many guest sessions (refresh-token rows) anonymous visitors can create.
 - **Rotation:**
   - **JWT secret:** regenerate it in Render. Everyone is signed out.
   - **Credentials key:** prepend a new key, comma-separated (`new,old`).

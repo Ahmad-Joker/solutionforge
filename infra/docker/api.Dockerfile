@@ -22,6 +22,9 @@ COPY apps/api/migrations ./migrations
 # Fictional demo corpus for the assistant (POST /orgs/{org}/assistant/demo-setup).
 COPY corpus/harbor-pine ./corpus/harbor-pine
 ENV SF_CORPUS_DIR=/app/corpus/harbor-pine
+# Workflow and evaluation dataset for the public demo organization (SF_DEMO_ENABLED).
+COPY cases/support ./cases/support
+ENV SF_DEMO_CASE_DIR=/app/cases/support
 COPY --chmod=755 infra/docker/api-start.sh /usr/local/bin/api-start
 COPY --chmod=755 infra/docker/sf-env.sh /usr/local/bin/sf-env
 # The app runs as a non-root user whose home is not writable, so model caches must live

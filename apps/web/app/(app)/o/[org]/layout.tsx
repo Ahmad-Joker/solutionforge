@@ -7,6 +7,9 @@ import type { ReactNode } from "react";
 import { useApi } from "@/lib/hooks";
 import type { Approval, Org } from "@/lib/types";
 
+// Must match DEMO_ORG_SLUG in the API's services/demo_service.py.
+const DEMO_ORG_SLUG = "solutionforge-demo";
+
 const NAV = [
   ["", "Overview"],
   ["/assistant", "Assistant"],
@@ -59,7 +62,19 @@ export default function OrgLayout({ children }: { children: ReactNode }) {
           })}
         </nav>
       </aside>
-      <main className="min-w-0 flex-1 p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-8">
+        {info.data?.slug === DEMO_ORG_SLUG && (
+          <div
+            className="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900"
+            data-testid="demo-banner"
+          >
+            Public demo, read-only: you can look at everything here, but running workflows or deciding approvals
+            needs your own account (<Link href="/login" className="underline">sign up</Link>, then click Seed demo
+            data).
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

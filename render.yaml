@@ -68,6 +68,12 @@ services:
         value: "*"
       - key: SF_LOG_JSON
         value: "true"
+      # Public "Try the demo": seeds a shared demo organization on startup (idempotent) and
+      # lets visitors in as a read-only VIEWER guest via POST /api/v1/auth/demo. No
+      # credentials exist for the guest. Set to "false" (here and on the web service) to
+      # turn it off.
+      - key: SF_DEMO_ENABLED
+        value: "true"
 
   - type: web
     name: solutionforge-web
@@ -83,3 +89,6 @@ services:
       # API's first deploy. Server-side only: browsers talk to this web service, never the API.
       - key: SF_API_URL
         sync: false
+      # Shows the "Try the demo" button; the API's own SF_DEMO_ENABLED must be on too.
+      - key: SF_DEMO_ENABLED
+        value: "true"
