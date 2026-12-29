@@ -32,6 +32,8 @@ hold.
 
 ## Proof, measured rather than claimed
 
+Five-minute summary of what was re-checked and how: [PROJECT_EVIDENCE.md](PROJECT_EVIDENCE.md).
+
 | | Result | Where |
 |---|---|---|
 | Test suite | 746 tests (unit, integration, security, property-based; all passed on PostgreSQL in a local re-run 2026-12-27) + Playwright E2E. Runs in CI on **PostgreSQL 16 + pgvector** and SQLite. Coverage gate ≥ 90% overall and per security-critical module | [TESTING](docs/TESTING.md) |
@@ -119,6 +121,17 @@ flowchart LR
 The details are in [ARCHITECTURE.md](ARCHITECTURE.md), and the decisions behind them in
 [12 ADRs](docs/adr/).
 
+### Key trade-offs
+
+| Chose | Over | Cost accepted | ADR |
+|---|---|---|---|
+| Modular monolith: one package, API + worker processes | microservices | one deploy unit to scale; boundaries enforced by layering, not the network | [0001](docs/adr/0001-modular-monolith.md) |
+| PostgreSQL + pgvector + full-text for everything | a separate vector DB / search engine | retrieval tuning stays inside Postgres (this is how the [`websearch_to_tsquery` AND bug](docs/RETRIEVAL.md) surfaced, and why CI runs on Postgres too) | [0002](docs/adr/0002-postgresql.md), [0010](docs/adr/0010-retrieval-stack.md) |
+| Own durable workflow engine, agents inside steps | LangGraph as the core | we own retry, lease and resume correctness, so crash/resume paths need tests | [0003](docs/adr/0003-workflow-engine.md) |
+| Shared schema, `organization_id` on every row, enforced in code | Postgres Row-Level Security now | isolation depends on scoped queries and cross-tenant tests; RLS is deferred, not rejected | [0004](docs/adr/0004-tenant-isolation.md), [0011](docs/adr/0011-authorization-layers.md) |
+| Authorization in code; the model only proposes actions | security rules in prompts | every tool needs a declared risk level and typed schema | [0005](docs/adr/0005-deterministic-authorization.md), [0008](docs/adr/0008-tool-model.md) |
+| Evaluation through the real engine, scored in code | a separate eval runner or LLM-as-judge | groundedness is a lexical proxy, labelled as such | [0012](docs/adr/0012-evaluation-gate.md) |
+
 ## Quick start
 
 **The full stack** (Docker): PostgreSQL + pgvector, Redis, migrations, the API, two
@@ -194,4 +207,4 @@ Render · Supabase
 [DEPLOYMENT](DEPLOYMENT.md) · [FREE DEPLOY](docs/DEPLOY_FREE.md) · [EVALUATION](docs/EVALUATION.md) ·
 [OBSERVABILITY](docs/OBSERVABILITY.md) · [SECURITY TESTING](docs/SECURITY_TESTING.md) ·
 [PERFORMANCE](docs/PERFORMANCE.md) · [RETRIEVAL](docs/RETRIEVAL.md) · [TESTING](docs/TESTING.md) ·
-[CASE STUDIES](cases/) · [CONTRIBUTING](CONTRIBUTING.md) · [ADRs](docs/adr/) · [BACKLOG](docs/BACKLOG.md)
+[PROJECT EVIDENCE](PROJECT_EVIDENCE.md) · [PILOT PLAN](docs/PILOT_PLAN.md) · [CASE STUDIES](cases/) · [CONTRIBUTING](CONTRIBUTING.md) · [ADRs](docs/adr/) · [BACKLOG](docs/BACKLOG.md)
