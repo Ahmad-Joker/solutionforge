@@ -85,6 +85,34 @@ keyword uses PostgreSQL full-text search.
 > there, while the BM25 path indexes them. Text between tags is indexed on both, and dense
 > search sees everything.
 
+### Before/after, re-run independently (2026-12-27)
+
+Same benchmark test, same corpus, `pgvector/pgvector:pg16`, run twice from a clean
+database: once on `main`, and once with only the two-line fix reverted
+([docs/repro/revert-postgres-keyword-or-fix.patch](repro/revert-postgres-keyword-or-fix.patch)).
+
+| strategy | before: recall@1 | before: recall@5 | before: MRR | after: recall@1 | after: recall@5 | after: MRR |
+|---|---|---|---|---|---|---|
+| dense | 0.896 | 1.000 | 0.958 | 0.896 | 1.000 | 0.958 |
+| keyword | **0.562** | **0.583** | **0.583** | 0.896 | **1.000** | 0.951 |
+| hybrid | 0.896 | 1.000 | 0.958 | 0.938 | 1.000 | 0.972 |
+
+With the fix reverted, the test also **fails** its regression floor
+(`assert r.recall_at_5 >= 0.70`). The benchmark therefore guards against this bug returning,
+not only measuring it. Hybrid search masked most of the damage (dense carried it), which is
+why the bug only showed up when keyword search was measured on its own.
+
+```bash
+docker run -d --rm --name sf-pg -e POSTGRES_USER=sf -e POSTGRES_PASSWORD=sf -e POSTGRES_DB=sf_test \
+  -p 127.0.0.1:55434:5432 pgvector/pgvector:pg16
+cd apps/api
+export SF_TEST_DATABASE_URL=postgresql+asyncpg://sf:sf@127.0.0.1:55434/sf_test
+pytest "tests/integration/test_knowledge.py::test_retrieval_benchmark" -s -o addopts=""    # after
+git apply ../../docs/repro/revert-postgres-keyword-or-fix.patch
+pytest "tests/integration/test_knowledge.py::test_retrieval_benchmark" -s -o addopts=""    # before (fails)
+git apply -R ../../docs/repro/revert-postgres-keyword-or-fix.patch
+```
+
 ### Dense relevance floor (calibration)
 
 Nearest-neighbour search always returns *something*, so an off-topic question would still

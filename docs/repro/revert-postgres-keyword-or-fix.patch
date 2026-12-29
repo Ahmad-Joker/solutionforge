@@ -1,0 +1,14 @@
+diff --git a/apps/api/src/solutionforge/retrieval/search.py b/apps/api/src/solutionforge/retrieval/search.py
+index 19b025a..5b7b7e4 100644
+--- a/apps/api/src/solutionforge/retrieval/search.py
++++ b/apps/api/src/solutionforge/retrieval/search.py
+@@ -168,8 +168,7 @@ class Retriever:
+             # matches chunks containing *all* of its words (measured: recall@5 0.58 on the
+             # benchmark). Keep its safe parsing (stemming, stop words, phrases, negation) but
+             # OR the terms, like BM25 does, and let ts_rank_cd reward chunks covering more.
+-            parsed = sa.cast(sa.func.websearch_to_tsquery("english", query), sa.Text)
+-            tsq = sa.cast(sa.func.replace(parsed, " & ", " | "), TSQUERY)
++            tsq = sa.func.websearch_to_tsquery("english", query)
+             tsv = sa.func.to_tsvector("english", Chunk.text)
+             rank = sa.func.ts_rank_cd(tsv, tsq)
+             rows = await s.execute(
