@@ -76,6 +76,14 @@ actions, audit history, and model spend.
 - Per-IP rate limits behind the BFF rely on `X-Forwarded-For`. The edge load balancer must overwrite it, and the API must trust it only from the BFF (`FORWARDED_ALLOW_IPS`).
 - Invitation tokens are shown to the inviting admin because there is no email delivery yet.
 
+## Accepted advisories
+
+Exceptions to the CI dependency audit, each with a reason and a review trigger.
+
+| Advisory | Package | Why accepted | Review |
+|---|---|---|---|
+| CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): `ImageMath` integer division of `INT32_MIN` by `-1` crashes the process | Pillow 13.0.0 (latest; no fixed release as of 2026-12-28) | Pulled in only by the optional `semantic` extra (fastembed). The deployed API image is built without it, and SolutionForge never imports PIL or calls `ImageMath` | Remove the `--ignore-vuln` in `.github/workflows/ci.yml` as soon as Pillow publishes a fix |
+
 ## Reporting
 
 Please report vulnerabilities privately via GitHub Security Advisories rather than public issues.
