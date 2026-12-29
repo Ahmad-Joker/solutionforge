@@ -47,6 +47,10 @@ class TokenResponse(BaseModel):
     refresh_expires_at: datetime
 
 
+class DemoSessionResponse(TokenResponse):
+    organization_id: uuid.UUID
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

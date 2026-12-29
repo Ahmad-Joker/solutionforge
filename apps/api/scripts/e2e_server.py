@@ -32,6 +32,7 @@ def main() -> None:
         SF_EMBEDDED_WORKER="true",
         SF_WORKER_POLL_INTERVAL_SECONDS="0.2",
         SF_RATE_LIMIT_ENABLED="false",
+        SF_DEMO_ENABLED="true",  # seeds the public demo org for e2e/demo.spec.ts
         SF_PASSWORD_HASH_PROFILE="fast-insecure-test",  # noqa: S106 - a profile name
         SF_LOG_JSON="false",
         SF_LOG_LEVEL="WARNING",

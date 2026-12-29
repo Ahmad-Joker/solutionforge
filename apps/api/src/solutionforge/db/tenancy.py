@@ -22,9 +22,12 @@ class TenantContext:
     organization_id: uuid.UUID
     user_id: uuid.UUID
     role: Role
+    # Extra read-only permissions on top of the role (only the public demo guest gets any:
+    # see services/demo_service.DEMO_GUEST_GRANTS). Never a write permission.
+    grants: frozenset[Permission] = frozenset()
 
     def can(self, permission: Permission) -> bool:
-        return has_permission(self.role, permission)
+        return permission in self.grants or has_permission(self.role, permission)
 
 
 def scoped_select[M: TenantScopedMixin](

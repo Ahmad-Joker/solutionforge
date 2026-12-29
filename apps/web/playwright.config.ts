@@ -41,6 +41,7 @@ export default defineConfig({
         HOSTNAME: "127.0.0.1",
         SF_API_URL: `http://127.0.0.1:${API_PORT}`,
         SF_COOKIE_SECURE: "false", // plain http in tests only
+        SF_DEMO_ENABLED: "true",
       },
     },
   ],

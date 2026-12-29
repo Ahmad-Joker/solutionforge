@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import uuid
 from collections.abc import AsyncIterator
 from typing import Annotated
@@ -11,13 +12,13 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solutionforge.core.config import Settings
-from solutionforge.core.errors import AuthenticationFailed, TooManyRequests
+from solutionforge.core.errors import AuthenticationFailed, PermissionDenied, TooManyRequests
 from solutionforge.core.logging import get_logger
 from solutionforge.db.tenancy import TenantContext
 from solutionforge.domain.identity import User
 from solutionforge.security.ratelimit import Limit, RateLimiter
 from solutionforge.security.tokens import decode_access_token
-from solutionforge.services import auth_service, org_service
+from solutionforge.services import auth_service, demo_service, org_service
 from solutionforge.services.audit_service import RequestMeta
 from solutionforge.workflows.registry import StepRegistry
 
@@ -55,7 +56,11 @@ RequestMetaDep = Annotated[RequestMeta, Depends(get_request_meta)]
 RegistryDep = Annotated[StepRegistry, Depends(get_registry)]
 
 
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
 async def get_current_user(
+    request: Request,
     session: SessionDep,
     settings: SettingsDep,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
@@ -63,7 +68,15 @@ async def get_current_user(
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise AuthenticationFailed("Missing bearer token")
     user_id = decode_access_token(credentials.credentials, settings)
-    return await auth_service.get_active_user(session, user_id)
+    user = await auth_service.get_active_user(session, user_id)
+    if demo_service.is_demo_guest(user) and request.method not in SAFE_METHODS:
+        # The public demo guest is read-only on every authenticated route, independent of
+        # the RBAC matrix (which already makes it a VIEWER): defence in depth.
+        raise PermissionDenied(
+            "The public demo is read-only. Sign up to run workflows and decide approvals.",
+            details={"demo": True},
+        )
+    return user
 
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
@@ -74,7 +87,10 @@ async def get_tenant(
     user: CurrentUserDep,
     org_id: Annotated[uuid.UUID, Path(description="Organization ID")],
 ) -> TenantContext:
-    return await org_service.resolve_tenant(session, organization_id=org_id, user_id=user.id)
+    ctx = await org_service.resolve_tenant(session, organization_id=org_id, user_id=user.id)
+    if demo_service.is_demo_guest(user):
+        ctx = dataclasses.replace(ctx, grants=demo_service.DEMO_GUEST_GRANTS)
+    return ctx
 
 
 TenantDep = Annotated[TenantContext, Depends(get_tenant)]

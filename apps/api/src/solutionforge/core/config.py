@@ -104,6 +104,12 @@ class Settings(BaseSettings):
     password_hash_profile: Literal["standard", "fast-insecure-test"] = "standard"  # noqa: S105
     # Run the worker loops inside the API process (single-container demos, E2E tests).
     embedded_worker: bool = False
+    # Public "Try the demo": seeds a shared demo organization on startup and enables
+    # POST /auth/demo, which signs visitors in as a read-only VIEWER guest. Off by default.
+    demo_enabled: bool = False
+    # Seed the demo organization's workflows, executions and evaluation run on startup
+    # (in the background). Tests turn this off and call the seeder directly.
+    demo_seed_on_startup: bool = True
 
     # Observability. Tracing is off unless an OTLP/HTTP endpoint is set (e.g. a collector or
     # Jaeger at http://jaeger:4318). /metrics needs this bearer token; without one it is only

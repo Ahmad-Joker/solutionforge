@@ -43,6 +43,7 @@ from solutionforge.security.ratelimit import (
     RateLimiter,
     RedisRateLimiter,
 )
+from solutionforge.services import demo_service
 from solutionforge.tools.factory import build_tool_executor
 from solutionforge.workflows.steps import default_registry
 
@@ -82,8 +83,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     app.state.retriever,
                 )
             )
+        demo: asyncio.Task[None] | None = None
+        if settings.demo_enabled and settings.demo_seed_on_startup:
+            # In the background: the health check must not wait for seeding, and the
+            # seeded executions need the (embedded) worker running to progress.
+            demo = asyncio.create_task(demo_service.bootstrap(app, app.state.sessionmaker))
         yield
         stop.set()
+        if demo is not None and not demo.done():
+            demo.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await demo
         if background is not None:
             with contextlib.suppress(TimeoutError, asyncio.CancelledError):
                 await asyncio.wait_for(background, timeout=30)

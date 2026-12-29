@@ -169,6 +169,12 @@ async def get_active_user(session: AsyncSession, user_id: uuid.UUID) -> User:
     return user
 
 
+def issue_session(session: AsyncSession, settings: Settings, user_id: uuid.UUID) -> TokenPair:
+    """Start a new token family for ``user_id`` without a password (the public demo guest).
+    The caller authorizes this and commits."""
+    return _issue_pair(session, settings, user_id, family_id=uuid.uuid4())
+
+
 def _issue_pair(
     session: AsyncSession, settings: Settings, user_id: uuid.UUID, *, family_id: uuid.UUID
 ) -> TokenPair:

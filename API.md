@@ -16,7 +16,7 @@ Interactive OpenAPI docs: `GET /docs` (schema at `/openapi.json`). All business 
 - **Request IDs:** send `X-Request-ID` (8–64 chars of `[A-Za-z0-9._-]`) or one is generated.
   It is echoed back in the response header and stored on audit events.
 - **Unknown fields** in request bodies are rejected (422).
-- **Rate limits:** `/auth/login`, `/auth/register` and `/auth/refresh` return `429 rate_limited` with a `Retry-After` header.
+- **Rate limits:** `/auth/login`, `/auth/register`, `/auth/refresh` and `/auth/demo` return `429 rate_limited` with a `Retry-After` header.
 
 ## Endpoints
 
@@ -24,6 +24,7 @@ Interactive OpenAPI docs: `GET /docs` (schema at `/openapi.json`). All business 
 |---|---|---|---|
 | POST | `/auth/register` | public | 201 → user |
 | POST | `/auth/login` | public | → access + refresh tokens |
+| POST | `/auth/demo` | public, only with `SF_DEMO_ENABLED` (else 404) | → tokens + `organization_id` for the shared read-only demo guest (VIEWER; every write returns 403). 10 per IP per 10 min, 600 per hour overall |
 | POST | `/auth/refresh` | refresh token | rotates; replaying a rotated token revokes the session |
 | POST | `/auth/logout` | refresh token | 204, idempotent |
 | GET | `/auth/me` | authenticated | |
